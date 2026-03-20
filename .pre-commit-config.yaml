@@ -1,0 +1,48 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-yaml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: mixed-line-ending
+      - id: check-merge-conflict
+      - id: check-added-large-files
+
+  - repo: https://github.com/adrienverge/yamllint.git
+    rev: v1.37.1
+    hooks:
+      - id: yamllint
+        files: ^\.github/workflows/.*\.ya?ml$
+
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.8
+    hooks:
+      - id: actionlint
+
+  - repo: https://github.com/igorshubovych/markdownlint-cli
+    rev: v0.45.0
+    hooks:
+      - id: markdownlint
+
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.11.0.1
+    hooks:
+      - id: shellcheck
+        files: ^(tests/.*\.sh|scripts/.*\.sh)$
+
+  - repo: local
+    hooks:
+      - id: tmux-plugin-load-check
+        name: tmux plugin load check
+        entry: bash -c 'set -eu; tmux -L precommit-smartname -f /dev/null new-session -d -s precommit-smartname >/dev/null; trap "tmux -L precommit-smartname kill-server >/dev/null 2>&1 || true" EXIT; tmux -L precommit-smartname source-file smart-name.tmux >/dev/null'
+        language: system
+        pass_filenames: false
+        files: ^smart-name\.tmux$
+
+      - id: smart-name-tests
+        name: smart name bats tests
+        entry: tests/run-tests.sh
+        language: system
+        pass_filenames: false
+        files: ^(smart-name\.tmux|tests/.*|scripts/.*)$

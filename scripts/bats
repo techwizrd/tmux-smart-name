@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+BATS_BIN="$("$ROOT_DIR/scripts/bootstrap-bats.sh")"
+
+exec "$BATS_BIN" "$@"
