@@ -91,6 +91,16 @@ compute_name() {
   [ "$result" = "repo-alpha [py]" ]
 }
 
+@test "inside git repo with default ollama command" {
+  result="$(compute_name "$TEST_TMP/repo-alpha" ollama "$PANE_ID")"
+  [ "$result" = "repo-alpha [ai]" ]
+}
+
+@test "inside git repo with default uvx command" {
+  result="$(compute_name "$TEST_TMP/repo-alpha" uvx "$PANE_ID")"
+  [ "$result" = "repo-alpha [py]" ]
+}
+
 @test "inside git repo without matching command" {
   result="$(compute_name "$TEST_TMP/repo-alpha" git "$PANE_ID")"
   [ "$result" = "repo-alpha" ]
@@ -149,7 +159,7 @@ compute_name() {
 @test "automatic-rename-format is wired to plugin logic" {
   rename_format="$(tmux -L "$SOCKET" show-option -gqv automatic-rename-format)"
 
-  [[ "$rename_format" == *"@smart-name-groups"* ]]
+  [[ "$rename_format" == *"@smart-name-compiled-rules"* ]]
   [[ "$rename_format" == *"@smart-name-enable-decorations"* ]]
   [[ "$rename_format" == *"#{pane_current_path}"* ]]
 }

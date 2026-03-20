@@ -38,7 +38,7 @@ teardown() {
 @test "automatic-rename-format includes required inputs" {
   rename_format="$(tmux -L "$SOCKET" show-option -gqv automatic-rename-format)"
 
-  [[ "$rename_format" == *"@smart-name-groups"* ]]
+  [[ "$rename_format" == *"@smart-name-compiled-rules"* ]]
   [[ "$rename_format" == *"@smart-name-enable-decorations"* ]]
   [[ "$rename_format" == *"#{pane_current_path}"* ]]
   [[ "$rename_format" == *"#{pane_current_command}"* ]]

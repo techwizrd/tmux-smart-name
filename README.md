@@ -50,10 +50,10 @@ source-file '/path/to/tmux-smart-name/smart-name.tmux'
 ```tmux
 set -g @smart-name-groups 'ai python rust editor'
 
-set -g @smart-name-group-ai-commands 'claude,claude-code,codex,opencode'
+set -g @smart-name-group-ai-commands 'claude,claude-code,codex,opencode,ollama,llama-server,llama-cli,aider'
 set -g @smart-name-group-ai-suffix ' ✨'
 
-set -g @smart-name-group-python-commands 'python,python3'
+set -g @smart-name-group-python-commands 'python,python3,pip,pip3,pipx,poetry,uv,uvx'
 set -g @smart-name-group-python-suffix ' 🐍'
 
 set -g @smart-name-group-rust-commands 'cargo,rust,rustc,rustup'
@@ -116,7 +116,40 @@ set -g @smart-name-group-python-suffix ' [py]'
 - Blank or stale name: ensure window auto-rename is enabled:
   `tmux setw automatic-rename on`
 - Updates feel slow: set `status-interval` to `1` in `.tmux.conf`.
+- After changing `@smart-name-groups` or group command/suffix options, reload config
+  (`tmux source-file ~/.tmux.conf`) so compiled rules refresh.
 - Manual rename persists by design; plugin does not force it off.
+
+### Instant updates on command exit (optional)
+
+If you want decorations to clear as soon as a command exits, force a tmux redraw
+when your shell prompt returns.
+
+Fish (`~/.config/fish/config.fish`):
+
+```fish
+function __smart_name_refresh --on-event fish_prompt
+    if set -q TMUX
+        tmux refresh-client -S >/dev/null 2>&1
+    end
+end
+```
+
+Bash (`~/.bashrc`):
+
+```bash
+__smart_name_refresh() {
+  [ -n "$TMUX" ] && tmux refresh-client -S >/dev/null 2>&1
+}
+
+PROMPT_COMMAND="__smart_name_refresh${PROMPT_COMMAND:+;$PROMPT_COMMAND}"
+```
+
+Zsh (`~/.zshrc`):
+
+```zsh
+precmd() { tmux refresh-client -S >/dev/null 2>&1 || true }
+```
 
 ## Development
 
@@ -148,9 +181,24 @@ Optional performance benchmark:
 scripts/benchmark-rename.sh
 ```
 
+## TODO
+
+- [ ] Add configurable decoration styles (suffix/prefix/bracket + separator options).
+- [ ] Evaluate command matching extensions (exact match today, optional glob-style matching later).
+- [ ] Add optional monorepo subdir hints (for example `repo/api`) when inside large repos.
+- [ ] Add configurable max window-name length and truncation strategy.
+- [ ] Add a debug/inspect command that explains naming decisions.
+- [ ] Expand docs around Unicode/text fallback decorations (emoji as defaults, text as first-class).
+- [ ] Add configurable non-Git fallback behavior (`native`, `cwd`, `off`).
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Versioning
+
+This project follows [Semantic Versioning](https://semver.org/).
+Notable changes are tracked in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
